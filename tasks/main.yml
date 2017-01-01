@@ -1,0 +1,69 @@
+---
+# tasks file for roles/serial-console
+
+- name: serial-console packages (apt)
+  apt:
+    name: "{{ item }}"
+    state: "present"
+  with_items:
+    - screen
+    - lighttpd
+    - tftp-hpa
+    - tftpd-hpa
+    - lynx
+  tags: serial-console
+
+- name: create firmware directories
+  file:
+    path: "/var/www/html/{{ item }}"
+    owner: root
+    group: admin
+    mode: 0775
+    state: directory
+  with_items:
+    - "{{ firmware_directories }}"
+  tags: serial-console
+
+# Get Juniper firmware
+- name: copy juniper firmware
+  copy:
+    src: "{{ juniper_package }}"
+    dest: /var/www/html/juniper
+    mode: 0664
+    group: admin
+  tags: serial-console
+
+- name: fortigate directories
+  file:
+    path: "/var/www/html/fortigate/{{ item.0 }}/{{ item.1 }}"
+    owner: root
+    group: admin
+    mode: 0775
+    state: directory
+  with_nested:
+    - "{{ fortigate_models }}"
+    - "{{ fortigate_versions }}"
+  tags: serial-console
+
+# Clean up http
+- name: clean up httpd
+  file:
+    path: /var/www/html/index.lighttpd.html
+    state: absent
+  tags: serial-console
+
+- name: enable dir-listing
+  command: /usr/sbin/lighttpd-enable-mod dir-listing
+  register: r
+  failed_when: "r.rc != 0 and 'already enabled' not in r.stdout"
+  changed_when: "'already enabled' not in r.stdout"
+  tags: serial-console
+
+- name: add support-users to group dialout
+  users:
+    name: "{{ item.username }}"
+    groups: dialout
+    append:  yes
+  with_items:
+    - "{{ support_users }}"
+  tags: serial-console

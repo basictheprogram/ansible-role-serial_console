@@ -1,0 +1,26 @@
+---
+# handlers file for roles/serial-console
+
+- name: restart tftpd
+  service:
+    name: tftpd-hpa
+    state: restarted
+  tags: serial-console
+
+- name: reload tftpd
+  service:
+    name: tftpd-hpa
+    state: reloaded
+  tags: serial-console
+
+- name: restart httpd
+  service:
+    name: lighttpd
+    state: restarted
+  tags: serial-console
+
+- name: reload httpd
+  service:
+    name: lighttpd
+    state: reloaded
+  tags: serial-console
