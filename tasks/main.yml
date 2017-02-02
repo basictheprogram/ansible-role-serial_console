@@ -58,12 +58,12 @@
   failed_when: "r.rc != 0 and 'already enabled' not in r.stdout"
   changed_when: "'already enabled' not in r.stdout"
   tags: serial-console
-
+  
 - name: add support-users to group dialout
-  users:
+  user:
     name: "{{ item.username }}"
     groups: dialout
-    append:  yes
+    append: yes
   with_items:
     - "{{ support_users }}"
   tags: serial-console
