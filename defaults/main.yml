@@ -1,2 +1,52 @@
 ---
 # defaults file for roles/serial-console
+
+packages:
+  - screen
+  - lighttpd
+  - tftp-hpa
+  - tftpd-hpa
+  - lynx
+
+directories:
+    - juniper
+    - fortigate
+    - ontap
+    - vmware
+
+# Set juniper_path in host_vars
+#
+juniper_version: 12.3R12.4
+juniper_package: "{{ juniper_path }}/jinstall-ex-4200-{{ juniper_version }}-domestic-signed.tgz"
+
+# Set fortigate_path in host_vars
+#
+fortigate_versions:
+    - "5.0.9"
+    - "5.2.9"
+    - "5.4.3"
+fortigate_models:
+    - "FGT60D"
+    - "FW80CM"
+    - "FWF20C"
+    - "FWF50E"
+    - "FWF60C"
+    - "FWF30D"
+# fortigate_package:
+
+# Set ontap_path in host_vars
+ontap_versions:
+    - "814P1_q_image.tgz"
+    - "805_q_image.tgz"
+
+# Set vmware_path in host_vars
+vmware_versions:
+    - release: "6.5"
+      files:
+        - VMware-VMvisor-Installer-6.5.0.update02-8294253.x86_64.iso
+        - VMware-ESXi-6.5.0-Update2-8294253-HPE-Gen9plus-650.U2.10.2.0.14-May2018.iso
+    - release: "6.7"
+      files:
+        - VMware-VMvisor-Installer-6.7.0-8169922.x86_64.iso
+        - VMware-ESXi-6.7.0-OS-Release-8169922-HPE-Gen9plus-670.10.2.0.35-Apr2018.iso
+        - VMware-VCSA-all-6.7.0-9451876.iso
