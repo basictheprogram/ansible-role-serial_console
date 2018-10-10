@@ -1,27 +1,31 @@
 ---
 # tasks file for roles/serial-console
 
-- name: serial-console packages (apt)
-  apt:
-    name: "{{ item }}"
-    state: "present"
-  with_items:
-    - screen
-    - lighttpd
-    - tftp-hpa
-    - tftpd-hpa
-    - lynx
+- name: gather os specific variables
+  include_vars: "{{ item }}"
+  with_first_found:
+    - files:
+      - "{{ ansible_distribution_release }}.yml"
+      - "{{ ansible_distribution }}.yml"
+      - "{{ ansible_os_family }}.yml"
+      skip: true
   tags: serial-console
 
-- name: create firmware directories
+- name: serial-console packages (apt)
+  apt:
+    name: "{{ packages }}"
+    state: "present"
+  tags: serial-console
+
+- name: create directories
   file:
     path: "/var/www/html/{{ item }}"
     owner: root
     group: admin
-    mode: 0775
+    mode: 02775
     state: directory
   with_items:
-    - "{{ firmware_directories }}"
+    - "{{ directories }}"
   tags: serial-console
 
 # Get Juniper firmware
@@ -30,6 +34,7 @@
     src: "{{ juniper_package }}"
     dest: /var/www/html/juniper
     mode: 0664
+    owner: root
     group: admin
   tags: serial-console
 
@@ -38,11 +43,32 @@
     path: "/var/www/html/fortigate/{{ item.0 }}/{{ item.1 }}"
     owner: root
     group: admin
-    mode: 0775
+    mode: 02775
     state: directory
   with_nested:
     - "{{ fortigate_models }}"
     - "{{ fortigate_versions }}"
+  tags: serial-console
+
+#- name: copy fortigate firmware
+#  tags: serial-console
+
+- debug:
+    msg: "{{ ontap_path }}"
+  tags: serial-console
+
+- name: rsync ONTAP 
+  synchronize:
+    src: "{{ ontap_path }}"
+    dest: /var/www/html/ontap/
+    delete: yes
+  tags: serial-console
+
+- name: rsync VMware 
+  synchronize:
+    src: "{{ vmware_path }}"
+    dest: /var/www/html/vmware/
+    delete: yes
   tags: serial-console
 
 # Clean up http
@@ -58,7 +84,7 @@
   failed_when: "r.rc != 0 and 'already enabled' not in r.stdout"
   changed_when: "'already enabled' not in r.stdout"
   tags: serial-console
-  
+ 
 - name: add support-users to group dialout
   user:
     name: "{{ item.username }}"
