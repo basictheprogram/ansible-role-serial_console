@@ -1,13 +1,6 @@
 ---
 # defaults file for roles/serial-console
 
-packages:
-  - screen
-  - lighttpd
-  - tftp-hpa
-  - tftpd-hpa
-  - lynx
-
 directories:
     - juniper
     - fortigate

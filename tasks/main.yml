@@ -8,13 +8,38 @@
       - "{{ ansible_distribution_release }}.yml"
       - "{{ ansible_distribution }}.yml"
       - "{{ ansible_os_family }}.yml"
+  tags: serial-console
+
+- name: overrides
+  include_vars: "{{ item }}"
+  with_first_found:
+    - files:
+      - "{{ lookup('env','HOME') }}/.ansible/{{ role_name }}.yml"
+      errors: ignore
       skip: true
   tags: serial-console
 
 - name: serial-console packages (apt)
   apt:
-    name: "{{ packages }}"
+    name: "{{ serial_console_packages }}"
     state: "present"
+    install_recommends: no
+    force_apt_get: yes
+  tags: serial-console
+
+# Work around for serial-console/issues/1
+#
+- name: enable ssh password authentication
+  lineinfile:
+    dest: /etc/ssh/sshd_config
+    regexp: '^PasswordAuthentication(\s)*no$'
+    line: 'PasswordAuthentication yes'
+    backrefs: yes
+  when:
+    - ansible_lsb.major_release|int >= 16
+    - ansible_virtualization_type != "docker" 
+  notify:
+    - reload sshd
   tags: serial-console
 
 - name: create directories
@@ -28,14 +53,11 @@
     - "{{ directories }}"
   tags: serial-console
 
-# Get Juniper firmware
-- name: copy juniper firmware
-  copy:
-    src: "{{ juniper_package }}"
-    dest: /var/www/html/juniper
-    mode: 0664
-    owner: root
-    group: admin
+- name: rsync juniper firmware 
+  synchronize:
+    src: "{{ juniper_path }}"
+    dest: /var/www/html/juniper/
+    delete: yes
   tags: serial-console
 
 - name: fortigate directories
@@ -52,10 +74,6 @@
 
 #- name: copy fortigate firmware
 #  tags: serial-console
-
-- debug:
-    msg: "{{ ontap_path }}"
-  tags: serial-console
 
 - name: rsync ONTAP 
   synchronize:

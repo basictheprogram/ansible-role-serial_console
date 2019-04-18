@@ -1,0 +1,7 @@
+---
+serial_console_packages:
+  - screen
+  - lighttpd
+  - tftp-hpa
+  - tftpd-hpa
+  - lynx
