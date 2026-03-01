@@ -1,0 +1,8 @@
+---
+- name: Serial-console packages (apt)
+  ansible.builtin.apt:
+    name: "{{ serial_console_packages }}"
+    state: "present"
+    install_recommends: false
+    force_apt_get: true
+  tags: serial-console

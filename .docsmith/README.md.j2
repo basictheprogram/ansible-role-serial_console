@@ -1,0 +1,78 @@
+# Ansible Role {{ role_path }}
+
+# Documentation (from argument_specs.yml)
+{{ documentation }}
+
+# Optional: list defaults if defined
+{% if role_defaults %}
+Role defaults:
+{% for key, value in role_defaults.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+{% endif %}
+
+
+## Table of Contents <a id="toc"></a>
+
+- [Requirements](#requirements)
+- [Role Variables](#variables)
+- [Dependencies](#dependencies)
+- [Example Playbook](#example)
+- [License](#license)
+- [Author Information](#author)
+
+---
+
+## Role Variables <a id="variables"></a>
+
+{% if has_options %}
+
+The following variables can be configured:
+
+| Variable | Type | Required | Default | Description |
+|----------|------|----------|---------|-------------|
+{% for var_name, var_spec in options.items() %}
+| `{{ var_name }}` | `{{ var_spec.type }}` | {{ 'Yes' if var_spec.required else 'No' }} | {{ var_spec.default | format_default }} | {{ var_spec.description | format_table_description(var_name) }} |
+{% endfor %}
+
+{% else %}
+
+No variables are defined for this role.
+
+{% endif %}
+
+---
+
+{% for entry_name, entry_spec in specs.items() %}
+{% if entry_name[:2] == '__' %}
+{% set section_title = entry_spec.short_description or entry_name %}
+## {{ section_title }}<a id="{{ entry_name | replace('__','') | replace('_','-') }}"></a>
+
+{{ entry_spec.description | format_description }}
+
+{% endif %}
+{% endfor %}
+
+---
+
+## Example Playbook <a id="example"></a>
+
+```yaml
+- hosts: all
+  become: true
+
+  roles:
+    - role: {{ role_path }}
+      vars:
+        netplan_enabled: true
+        netplan_config_file: /etc/netplan/ansible-config.yaml
+        netplan_configuration:
+          network:
+            version: 2
+            ethernets:
+              eth0:
+                addresses: [192.168.100.8/22]
+                gateway4: 192.168.100.254
+                nameservers:
+                  addresses: [192.168.100.97]
+```
