@@ -1,34 +1,123 @@
 ---
 argument_specs:
   main:
-    short_description: Example role to demonstrate ansible-docsmith rendering
+    short_description: Configure a serial-console support station
     description:
-      - "This role configures a fictional application."
-      - "The argument spec is intentionally complex to demonstrate nested rendering."
-    version_added: "2.12"
+      - "Installs screen, lighttpd, tftpd-hpa, and lynx."
+      - "Creates web-served firmware directories under /var/www/html/."
+      - "Optionally rsyncs Juniper, ONTAP, and VMware firmware from host-local paths."
+      - "Rsyncs Fortigate firmware from the role's files/ directory."
+      - "Enables SSH password authentication on Ubuntu 16+."
+      - "Adds support users to the dialout group."
+    version_added: "2.20"
     author: "Bob Tanner"
     options:
-      network_interface:
+      directories:
         description:
-          - "Name of the interface"
-        type: str
-        default: eth0
-      ip_address:
+          - "List of subdirectory names to create under /var/www/html/."
+          - "These directories are served via lighttpd for firmware distribution."
+        type: list
+        elements: str
+        default:
+          - juniper
+          - fortigate
+          - ontap
+          - vmware
+
+      juniper_version:
         description:
-          - "IP address to assign"
+          - "Juniper firmware version string used to construct juniper_package."
         type: str
-        default: "192.168.1.100"
+        default: "12.3R12.4"
+
+      juniper_package:
+        description:
+          - "Full filename of the Juniper firmware package to serve."
+          - "Defaults to a computed value using juniper_version."
+          - "Requires juniper_path to be set in host_vars."
+        type: str
+
+      juniper_path:
+        description:
+          - "Absolute path on the controller host to the Juniper firmware directory."
+          - "Set in host_vars. When defined, the directory is rsynced to /var/www/html/juniper/."
+          - "Optional — firmware sync is skipped when this variable is undefined."
+        type: str
+        required: false
+
+      fortigate_versions:
+        description:
+          - "List of Fortigate firmware version strings."
+          - "Used for directory structure reference; firmware is synced from role files/."
+        type: list
+        elements: str
+        default:
+          - "5.0.9"
+          - "5.2.9"
+          - "5.4.3"
+
+      fortigate_models:
+        description:
+          - "List of Fortigate model strings."
+          - "Each model gets its own subdirectory under /var/www/html/fortigate/."
+          - "Firmware is rsynced from files/Fortigate/<model>/ within the role."
+        type: list
+        elements: str
+        default:
+          - FGT60D
+          - FW80CM
+          - FWF20C
+          - FWF50E
+          - FWF60C
+          - FWF30D
+
+      ontap_versions:
+        description:
+          - "List of ONTAP firmware image filenames for reference."
+        type: list
+        elements: str
+        default:
+          - "814P1_q_image.tgz"
+          - "805_q_image.tgz"
+
+      ontap_path:
+        description:
+          - "Absolute path on the controller host to the ONTAP firmware directory."
+          - "Set in host_vars. When defined, rsynced to /var/www/html/ontap/."
+          - "Optional — firmware sync is skipped when this variable is undefined."
+        type: str
+        required: false
+
+      vmware_versions:
+        description:
+          - "List of VMware release dicts, each with 'release' and 'files' keys."
+          - "Used for reference; firmware is synced via vmware_path."
+        type: list
+        elements: dict
+
+      vmware_path:
+        description:
+          - "Absolute path on the controller host to the VMware firmware directory."
+          - "Set in host_vars. When defined, rsynced to /var/www/html/vmware/."
+          - "Optional — firmware sync is skipped when this variable is undefined."
+        type: str
+        required: false
+
+      support_users:
+        description:
+          - "List of user dicts representing support engineers."
+          - "Each user is added to the dialout group for serial port access."
+          - "Optional — group membership task is skipped when this variable is undefined."
+          - "Required key per entry: 'username' (str) — the Unix username."
+        type: list
+        elements: dict
+        required: false
 
   __limitations__:
     options: {}
     short_description: "Limitations"
     description:
-      - "This role is only tested on Ubuntu 18.04 and 20.04, but should work on other Debian-based distributions as well."
-      - "This role is not idempotent when it comes to configuring network interfaces, so it may make changes every time it runs."
-      - "This role does not currently support configuring wireless interfaces."
-
-  __dependencies__:
-    options: {}
-    short_description: "Dependencies"
-    description:
-      - "mrlesmithjr.netplan: This role is used to apply netplan configurations generated by this role."
+      - "Fortigate firmware must be pre-staged in files/Fortigate/<model>/ within the role."
+      - "Juniper, ONTAP, and VMware firmware paths must be set per-host in host_vars."
+      - "SSH password authentication is force-enabled on Debian/Ubuntu >= 16; no opt-out variable exists."
+      - "The redhat.yml task references support_users_packages which has no defined default."

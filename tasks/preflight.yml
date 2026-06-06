@@ -1,0 +1,36 @@
+---
+- name: Assert minimum Ansible version
+  ansible.builtin.assert:
+    that:
+      - ansible_version.full is version('2.20', '>=')
+    fail_msg: >-
+      realtime.serial_console requires ansible-core >= 2.20.
+      Found {{ ansible_version.full }}.
+    quiet: true
+  tags: serial-console
+
+- name: Assert directories list is defined and non-empty
+  ansible.builtin.assert:
+    that:
+      - directories is defined
+      - directories | length > 0
+    fail_msg: >-
+      'directories' must be a non-empty list.
+    quiet: true
+  tags: serial-console
+
+- name: Assert each support user has a username
+  ansible.builtin.assert:
+    that:
+      - serial_console_user.username is defined
+      - serial_console_user.username | length > 0
+    fail_msg: >-
+      Each entry in support_users must have a non-empty 'username' key.
+      Problem entry: {{ serial_console_user }}
+    quiet: true
+  loop: "{{ support_users }}"
+  loop_control:
+    loop_var: serial_console_user
+    label: "{{ serial_console_user.username | default('(missing username)') }}"
+  when: support_users is defined
+  tags: serial-console

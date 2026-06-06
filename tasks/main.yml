@@ -21,6 +21,10 @@
 #       skip: true
 #   tags: serial-console
 
+- name: Run preflight assertions
+  ansible.builtin.include_tasks: preflight.yml
+  tags: serial-console
+
 - name: Include debian.yml
   ansible.builtin.include_tasks: debian.yml
   when: ansible_facts['os_family'] == 'Debian'
@@ -31,18 +35,20 @@
   when: ansible_facts['os_family'] == 'RedHat'
   tags: serial-console
 
-- name: Enable ssh password authentication
+- name: Enable SSH password authentication
   ansible.builtin.lineinfile:
-    dest: /etc/ssh/sshd_config
-    regexp: '^PasswordAuthentication(\s)*no$'
+    path: /etc/ssh/sshd_config
+    regexp: '^(#\s*)?PasswordAuthentication\s+'
     line: 'PasswordAuthentication yes'
-    backrefs: true
+    state: present
+    backup: true
+    validate: '/usr/sbin/sshd -t -f %s'
   when:
-    - ansible_lsb.major_release|int >= 16
-    - ansible_virtualization_type != "docker"
-  notify:
-    - reload sshd
-  tags: serial-console
+    - ansible_facts['distribution_major_version'] | int >= 16
+    - ansible_facts['virtualization_type'] != "docker"
+  notify: Reload sshd
+  tags:
+    - serial-console
 
 - name: Create directories
   ansible.builtin.file:
@@ -51,8 +57,7 @@
     group: admin
     mode: "02775"
     state: directory
-  with_items:
-    - "{{ directories }}"
+  loop: "{{ directories }}"
   tags: serial-console
 
 - name: Rsync juniper firmware
@@ -60,25 +65,31 @@
     src: "{{ juniper_path }}"
     dest: /var/www/html/juniper/
     delete: true
+    owner: false
+    group: false
+  when: juniper_path is defined
   tags: serial-console
 
-- name: Fortigate directories
-  ansible.builtin.file:
-    path: "/var/www/html/fortigate/{{ item.0 }}/{{ item.1 }}"
-    owner: root
-    group: admin
-    mode: "02775"
-    state: directory
-  with_nested:
-    - "{{ fortigate_models }}"
-    - "{{ fortigate_versions }}"
-  tags: serial-console
+# - name: Fortigate directories
+#   ansible.builtin.file:
+#     path: "/var/www/html/fortigate/{{ item.0 }}/{{ item.1 }}"
+#     owner: root
+#     group: admin
+#     mode: "02775"
+#     state: directory
+#   with_nested:
+#     - "{{ fortigate_models }}"
+#     - "{{ fortigate_versions }}"
+#   tags: serial-console
 
 - name: Rsync ONTAP
   ansible.posix.synchronize:
     src: "{{ ontap_path }}"
     dest: /var/www/html/ontap/
     delete: true
+    owner: false
+    group: false
+  when: ontap_path is defined
   tags: serial-console
 
 - name: Rsync VMware
@@ -86,6 +97,22 @@
     src: "{{ vmware_path }}"
     dest: /var/www/html/vmware/
     delete: true
+    owner: false
+    group: false
+  when: vmware_path is defined
+  tags: serial-console
+
+- name: Rsync Fortigate
+  ansible.posix.synchronize:
+    src: "{{ role_path }}/files/Fortigate/{{ item }}/"
+    dest: /var/www/html/fortigate/{{ item }}
+    delete: true
+    recursive: true
+    owner: false
+    group: false
+  loop: "{{ fortigate_models }}"
+  when:
+    - fortigate_models | length > 0
   tags: serial-console
 
 # Clean up http
@@ -107,6 +134,6 @@
     name: "{{ item.username }}"
     groups: dialout
     append: true
-  with_items:
-    - "{{ support_users }}"
+  loop: "{{ support_users }}"
+  when: support_users is defined
   tags: serial-console

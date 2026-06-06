@@ -5,21 +5,23 @@ galaxy_info:
   namespace: realtime
   role_name: serial_console
   author: "Bob Tanner"
-  description: serial_console
+  description: >
+    Configures a serial-console support station. Installs screen, lighttpd,
+    tftpd-hpa, and lynx. Creates web-served firmware directories for Juniper,
+    Fortigate, ONTAP, and VMware. Enables SSH password authentication.
+    Adds support users to the dialout group. Targets Debian, Ubuntu, and EL.
   company: "Real Time Enterprises, Inc."
   license: MIT
-  min_ansible_version: "2.12"
+  min_ansible_version: "2.20"
+  issue_tracker_url: "https://gitlab.real-time.com/ansible-roles/serial-console/-/issues"
   platforms:
     - name: Ubuntu
       versions:
-        - bionic
-        - focal
-        - xenial
         - jammy
         - noble
+        - resolute
     - name: Debian
       versions:
-        - bullseye
         - bookworm
         - trixie
     - name: EL
@@ -28,3 +30,17 @@ galaxy_info:
   galaxy_tags:
     - linux
     - ubuntu
+    - debian
+    - redhat
+    - el
+    - serial
+    - console
+    - screen
+    - lighttpd
+    - tftp
+    - firmware
+    - juniper
+    - fortigate
+    - ontap
+    - vmware
+    - networking

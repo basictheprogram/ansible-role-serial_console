@@ -1,6 +1,6 @@
 ---
-- name: Install support-users packages (dnf)
+- name: Install serial-console packages (dnf)
   ansible.builtin.dnf:
-    name: "{{ support_users_packages }}"
+    name: "{{ serial_console_packages }}"
     state: present
   tags: serial-console
