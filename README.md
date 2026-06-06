@@ -1,6 +1,11 @@
 realtime.serial_console
 =======================
 
+[![Ansible Galaxy](https://img.shields.io/badge/galaxy-realtime.serial__console-blue?logo=ansible)](https://galaxy.ansible.com/ui/standalone/roles/realtime/serial_console/)
+[![Ansible Galaxy Downloads](https://img.shields.io/ansible/role/d/realtime/serial_console)](https://galaxy.ansible.com/ui/standalone/roles/realtime/serial_console/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platforms](https://img.shields.io/badge/platforms-Ubuntu%20%7C%20Debian%20%7C%20EL-informational)](https://galaxy.ansible.com/ui/standalone/roles/realtime/serial_console/)
+
 Configures a serial-console support station used by network engineers for
 out-of-band device access and firmware distribution.
 
@@ -116,5 +121,4 @@ MIT
 Author Information
 ------------------
 
-Bob Tanner — Real Time Enterprises, Inc.
-https://gitlab.real-time.com/ansible-roles/serial-console
+Bob Tanner
